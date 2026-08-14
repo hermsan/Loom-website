@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wonderland Loom Cto</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        html { scroll-behavior: smooth; }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        body {
+            background: url('background.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #ffffff;
+            overflow-x: hidden;
+            padding-top: 80px; 
+            position: relative;
+        }
+
+        /* --- SOLANA RAIN ANIMATION --- */
+        #sol-rain {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none; z-index: 1; overflow: hidden;
+        }
+        .sol-drop {
+            position: absolute; top: -100px; opacity: 0.7; animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        /* --- FLOATING NAVBAR --- */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 30px; background: rgba(15, 5, 29, 0.85); backdrop-filter: blur(10px);
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5); flex-wrap: wrap; 
+        }
+        .logo { font-size: 26px; font-weight: 700; color: #ffde59; text-shadow: 0 0 10px rgba(255, 222, 89, 0.6); display: flex; align-items: center; gap: 15px; }
+        .profile-pic { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 3px solid #ffde59; background-color: white; box-shadow: 0 0 10px rgba(255, 222, 89, 0.5); }
+        .nav-links { display: flex; gap: 20px; list-style: none; }
+        .nav-links li a { color: #ffffff; text-decoration: none; font-size: 18px; font-weight: 600; transition: color 0.3s, transform 0.2s; display: inline-block; }
+        .nav-links li a:hover { color: #ffde59; transform: scale(1.1); }
+        .nav-right { display: flex; align-items: center; gap: 15px; }
+        .social-icon { width: 35px; height: 35px; transition: transform 0.2s; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255,255,255,0.1); padding: 5px; text-decoration: none; color: white; cursor: pointer; }
+        .social-icon img, .social-icon svg { width: 100%; height: 100%; object-fit: contain; }
+        .social-icon:hover { transform: scale(1.15); background: rgba(255,255,255,0.2); }
+        #music-toggle { font-size: 1.2rem; border: 2px solid #ffde59; }
+        .btn-buy-nav { background: linear-gradient(90deg, #ff007f, #ffde59); color: #1a0b2e; text-decoration: none; padding: 8px 20px; border-radius: 25px; font-weight: 700; font-size: 16px; box-shadow: 0 0 15px rgba(255, 222, 89, 0.6); transition: transform 0.2s; }
+        .btn-buy-nav:hover { transform: scale(1.05); }
+
+        /* --- GENERAL SECTIONS --- */
+        .section {
+            min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 50px 20px; margin: 20px; background: rgba(0, 0, 0, 0.6);
+            border-radius: 20px; border: 1px solid #9333ea; backdrop-filter: blur(5px); position: relative; z-index: 10; 
+        }
+        .section h2 { font-size: 3rem; color: #ffde59; margin-bottom: 10px; text-shadow: 0 2px 5px rgba(0,0,0,0.8); }
+
+        /* --- HOME PAGE --- */
+        #home { background: transparent; border: none; backdrop-filter: none; padding-top: 40px; }
+        .cat-band { display: flex; justify-content: center; align-items: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .dancing-cat { width: 120px; height: auto; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5)); animation: jumpDance 1.5s infinite; }
+        @keyframes jumpDance {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(-10deg); } 
+            50% { transform: translateY(0) rotate(0deg); }
+            75% { transform: translateY(-20px) rotate(10deg); } 
+        }
+        #home h1 { font-size: 4.5rem; text-shadow: 0 4px 10px rgba(0, 0, 0, 0.8); margin-bottom: 15px; }
+        #home p { font-size: 1.3rem; color: #f3e8ff; text-shadow: 0 2px 5px rgba(0,0,0,0.8); margin-bottom: 25px; }
+        
+        /* New Wrapper for Contract and Dogs */
+        .ca-wrapper { display: flex; align-items: center; justify-content: center; gap: 15px; width: 100%; max-width: 800px; flex-wrap: wrap; }
+        .side-dog { width: 70px; height: auto; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5)); transition: transform 0.3s; }
+        .side-dog:hover { transform: scale(1.1) rotate(5deg); }
+        
+        .contract-container { background: rgba(0, 0, 0, 0.7); border: 2px solid #9333ea; padding: 12px 25px; border-radius: 30px; display: flex; align-items: center; justify-content: center; gap: 15px; cursor: pointer; box-shadow: 0 4px 15px rgba(147, 51, 234, 0.4); transition: transform 0.2s, background 0.3s; max-width: 90%; flex-wrap: wrap; }
+        .contract-container:hover { transform: scale(1.05); background: rgba(147, 51, 234, 0.3); }
+        .contract-label { color: #ffde59; font-weight: 700; font-size: 1.1rem; }
+        .contract-address { color: #ffffff; font-size: 1rem; word-break: break-all; letter-spacing: 1px; }
+        .copy-icon { font-size: 1.2rem; color: #ffde59; }
+
+        /* --- VIDEO PAGE --- */
+        .video-container { display: flex; align-items: center; justify-content: center; gap: 30px; margin-top: 20px; width: 100%; max-width: 1000px; flex-wrap: wrap; }
+        .main-video { width: 100%; max-width: 450px; border: 3px solid #ffde59; border-radius: 15px; box-shadow: 0 0 15px rgba(255, 222, 89, 0.5); background: #000; }
+
+        /* --- MEME GALLERY --- */
+        .meme-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; width: 100%; max-width: 900px; margin-top: 30px; }
+        .meme-item { width: 100%; height: auto; border-radius: 15px; border: 2px solid #9333ea; box-shadow: 0 0 10px rgba(147, 51, 234, 0.3); transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s; object-fit: contain; background-color: rgba(255, 255, 255, 0.05); }
+        .meme-item:hover { transform: scale(1.05) translateY(-5px); box-shadow: 0 10px 20px rgba(255, 222, 89, 0.6); border-color: #ffde59; z-index: 11; }
+
+        /* --- MINI GAME AREA --- */
+        .game-wrapper { display: flex; flex-direction: column; align-items: center; width: 100%; margin-top: 20px; }
+        #game-board {
+            position: relative; width: 100%; max-width: 350px; height: 500px;
+            background: url('game.jpg') center/cover; border: 3px solid #ffde59;
+            border-radius: 15px; overflow: hidden; box-shadow: 0 0 20px rgba(255, 222, 89, 0.4);
+        }
+        
+        /* UI Score & Lives */
+        #game-ui {
+            position: absolute; top: 10px; left: 10px; right: 10px;
+            display: flex; justify-content: space-between; align-items: center; z-index: 5;
+        }
+        .score-box {
+            background: rgba(0, 0, 0, 0.7); border: 2px solid #a855f7; padding: 5px 15px;
+            border-radius: 20px; display: flex; align-items: center; gap: 8px;
+        }
+        .score-box img { width: 25px; height: 25px; }
+        #game-score { color: #ffde59; font-size: 1.5rem; font-weight: 700; }
+        
+        .lives-box {
+            background: rgba(0, 0, 0, 0.7); border: 2px solid #ff3366; padding: 5px 15px;
+            border-radius: 20px; color: #ff3366; font-size: 1.2rem; font-weight: 700;
+        }
+        
+        #game-player {
+            position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+            width: 70px; height: auto; z-index: 3; transition: left 0.1s linear;
+        }
+        .falling-coin { position: absolute; width: 35px; height: 35px; z-index: 2; }
+
+        /* Game Over & Start Overlay */
+        #game-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); display: flex; flex-direction: column;
+            align-items: center; justify-content: center; z-index: 10;
+        }
+        #game-message { color: #ffde59; font-size: 2.5rem; margin-bottom: 10px; text-shadow: 0 2px 10px rgba(255,222,89,0.5); }
+        
+        /* Final Score Text (Hidden initially) */
+        #final-score-display {
+            display: none; color: #ffffff; font-size: 1.2rem; margin-bottom: 25px;
+        }
+        #final-score { color: #ffde59; font-size: 1.8rem; font-weight: bold; }
+
+        #btn-start-game {
+            background: linear-gradient(90deg, #ff007f, #ffde59); border: none;
+            padding: 12px 30px; border-radius: 25px; font-weight: bold; font-size: 18px;
+            cursor: pointer; color: #1a0b2e; box-shadow: 0 5px 15px rgba(255,0,127,0.4);
+            transition: transform 0.2s;
+        }
+        #btn-start-game:active { transform: scale(0.95); }
+
+        .game-controls { display: flex; gap: 20px; margin-top: 15px; width: 100%; max-width: 350px; }
+        
+        /* Adjusted Button Styles for Better Touch Effect */
+        .control-btn {
+            flex: 1; padding: 15px; background: rgba(147, 51, 234, 0.8); border: 2px solid #ffde59;
+            border-radius: 15px; color: white; font-size: 1.2rem; font-weight: 700; cursor: pointer;
+            box-shadow: 0 5px 0 #6b21a8; user-select: none; -webkit-user-select: none;
+            transition: all 0.1s ease-in-out;
+            outline: none;
+        }
+        
+        /* Touch / Active Effect */
+        .control-btn:active, .control-btn.touch-active { 
+            transform: translateY(5px) scale(0.98); 
+            box-shadow: 0 0px 0 #6b21a8; 
+            background: rgba(168, 85, 247, 1);
+            border-color: #ffffff;
+        }
+
+        @media (max-width: 900px) {
+            nav { flex-direction: column; gap: 15px; padding: 15px; }
+            .nav-right { width: 100%; justify-content: center; flex-wrap: wrap; }
+            body { padding-top: 220px; }
+            #home h1 { font-size: 2.5rem; }
+            .dancing-cat { width: 75px; }
+            .cat-band { gap: 10px; }
+            .ca-wrapper { flex-direction: column; gap: 10px; }
+            .side-dog { width: 60px; }
+            .contract-container { padding: 10px 15px; gap: 8px; }
+            .contract-address { font-size: 0.85rem; }
+            .meme-gallery { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; }
+            #game-board { height: 400px; } 
+        }
+    </style>
+</head>
+<body>
+
+    <!-- AUDIO PLAYER -->
+    <audio id="bgMusic" loop><source src="Bgm.mp3" type="audio/mpeg"></audio>
+    <!-- COIN CATCH SOUND EFFECT -->
+    <audio id="coinSound"><source src="coin.mp3" type="audio/mpeg"></audio>
+
+    <div id="sol-rain"></div>
+
+    <!-- FLOATING NAVBAR -->
+    <nav>
+        <div class="logo">
+            <img src="1000115734.jpg" alt="Loom Cto Profile" class="profile-pic">
+            Loom Cto
+        </div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#video">Video</a></li>
+            <li><a href="#meme">Meme</a></li>
+            <li><a href="#game">Game</a></li>
+        </ul>
+        <div class="nav-right">
+            <a id="music-toggle" class="social-icon" title="Toggle Music">🔇</a>
+            <a href="https://x.com/loomctosol?s=11" target="_blank" rel="noopener noreferrer" class="social-icon"><img src="x.png"></a>
+            <a href="https://t.me/loomonsolcto" target="_blank" rel="noopener noreferrer" class="social-icon"><svg viewBox="0 0 24 24" fill="#ffffff"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></a>
+            <a href="https://dexscreener.com/solana/cyocg3bh5mfxk8mhublycixpbfnnu2qxmwfd1tmfkq7k" target="_blank" rel="noopener noreferrer" class="btn-buy-nav">🛒 Buy $loom</a>
+        </div>
+    </nav>
+
+    <!-- HOME PAGE -->
+    <section id="home" class="section">
+        <div class="cat-band">
+            <img src="cat1.png" alt="Loom Cto 1" class="dancing-cat">
+            <img src="cat2.png" alt="Loom Cto 2" class="dancing-cat" style="animation-delay: 0.2s;">
+            <img src="cat3.png" alt="Loom Cto 3" class="dancing-cat" style="animation-delay: 0.4s;">
+            <img src="cat4.png" alt="Loom Cto 4" class="dancing-cat" style="animation-delay: 0.6s;">
+        </div>
+        <h1>BEFORE SOLANA<br><span style="color: #ffde59;">LOOM CTO</span></h1>
+        <p>Loom: A new architecture for a high performance blockchain<br>Join the loom-verse and let's have fun!</p>
+        
+        <!-- WRAPPER FOR CA & DOGS -->
+        <div class="ca-wrapper">
+            <img src="loom-doge.png" alt="Loom Doge" class="side-dog">
+            <div class="contract-container" onclick="copyContract()">
+                <span class="contract-label">CA:</span>
+                <span class="contract-address" id="ca-text">CgnQ8a1u99Gk7qoySMd2wrGPMPm9bdcSJNhqMEkYpump</span>
+                <span class="copy-icon" id="copy-icon">📋</span>
+            </div>
+            <img src="solana-doge.png" alt="Solana Doge" class="side-dog">
+        </div>
+
+    </section>
+
+    <!-- VIDEO PAGE -->
+    <section id="video" class="section">
+        <h2>🎬 Video Area</h2>
+        <div class="video-container">
+            <!-- Video 1 -->
+            <video src="cat.mp4" controls class="main-video"></video>
+            <!-- Video 2 -->
+            <video src="video2.mp4" controls class="main-video"></video>
+            <!-- Video 3 -->
+            <video src="video3.mp4" controls class="main-video"></video>
+        </div>
+    </section>
+
+    <!-- MEME PAGE -->
+    <section id="meme" class="section">
+        <h2>😹 Meme Gallery</h2>
+        <div class="meme-gallery">
+            <img src="meme1.jpg" class="meme-item">
+            <img src="meme2.jpg" class="meme-item">
+            <img src="meme3.jpg" class="meme-item">
+            <img src="meme4.jpg" class="meme-item">
+            <img src="meme5.jpg" class="meme-item">
+            <img src="meme6.jpg" class="meme-item">
+            <img src="meme7.jpg" class="meme-item">
+        </div>
+    </section>
+
+    <!-- GAME PAGE -->
+    <section id="game" class="section">
+        <h2>🎮 Catch The Solana</h2>
+        <p>Use Left & Right buttons to catch as much $SOL as possible!</p>
+        
+        <div class="game-wrapper">
+            <!-- Game Screen -->
+            <div id="game-board">
+                
+                <!-- Score & Lives UI -->
+                <div id="game-ui">
+                    <div class="score-box">
+                        <img src="sol.png" alt="Coin">
+                        <span id="game-score">0</span>
+                    </div>
+                    <div class="lives-box" id="game-lives">
+                        ❤️ 3
+                    </div>
+                </div>
+
+                <img src="player.png" id="game-player" alt="Player">
+
+                <!-- Game Over & Start Overlay -->
+                <div id="game-overlay">
+                    <h3 id="game-message">Ready?</h3>
+                    <p id="final-score-display">You caught: <span id="final-score">0</span> SOL</p>
+                    <button id="btn-start-game">🚀 Start Game</button>
+                </div>
+            </div>
+
+            <div class="game-controls">
+                <button class="control-btn" id="btn-left">⬅️ LEFT</button>
+                <button class="control-btn" id="btn-right">RIGHT ➡️</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN SCRIPT -->
+    <script>
+        // === COPY CA FEATURE ===
+        function copyContract() {
+            const caText = document.getElementById("ca-text").innerText;
+            const tempInput = document.createElement("input");
+            tempInput.value = caText; document.body.appendChild(tempInput);
+            tempInput.select(); document.execCommand("copy"); document.body.removeChild(tempInput);
+            const icon = document.getElementById('copy-icon');
+            icon.innerText = '✅ Copied!'; icon.style.color = '#4ade80'; 
+            setTimeout(() => { icon.innerText = '📋'; icon.style.color = '#ffde59'; }, 2000);
+        }
+
+        // === BACKGROUND MUSIC ===
+        const music = document.getElementById('bgMusic');
+        const musicToggleBtn = document.getElementById('music-toggle');
+        let isPlaying = false; 
+        musicToggleBtn.addEventListener('click', function() {
+            if (isPlaying) { music.pause(); musicToggleBtn.innerHTML = '🔇'; } 
+            else { music.play(); musicToggleBtn.innerHTML = '🔊'; }
+            isPlaying = !isPlaying;
+        });
+
+        // === SOLANA RAIN ANIMATION ===
+        function createSolRain() {
+            const rainContainer = document.getElementById('sol-rain');
+            for (let i = 0; i < 20; i++) {
+                let drop = document.createElement('img');
+                drop.src = 'sol.png'; drop.classList.add('sol-drop');
+                drop.style.left = Math.random() * 100 + 'vw';
+                drop.style.animationDuration = Math.random() * 5 + 3 + 's';
+                drop.style.animationDelay = Math.random() * 5 + 's';
+                drop.style.width = (Math.random() * 20 + 15) + 'px';
+                rainContainer.appendChild(drop);
+            }
+        }
+        window.onload = createSolRain;
+
+        // === MINI GAME LOGIC (SOLANA CATCHER) ===
+        const gameBoard = document.getElementById('game-board');
+        const gamePlayer = document.getElementById('game-player');
+        const gameScoreText = document.getElementById('game-score');
+        const gameLivesText = document.getElementById('game-lives');
+        const gameOverlay = document.getElementById('game-overlay');
+        const gameMessage = document.getElementById('game-message');
+        const finalScoreDisplay = document.getElementById('final-score-display');
+        const finalScoreText = document.getElementById('final-score');
+        const btnStartGame = document.getElementById('btn-start-game');
+        
+        // Call coin sound effect element
+        const coinSound = document.getElementById('coinSound');
+
+        let score = 0;
+        let missed = 0;
+        const maxMisses = 3;
+        let playerPos = 50; 
+        let gameInterval, coinInterval;
+        let moveLeft = false, moveRight = false;
+        let gameActive = false;
+
+        function movePlayer() {
+            if (moveLeft && playerPos > 5) playerPos -= 3;
+            if (moveRight && playerPos < 95) playerPos += 3;
+            gamePlayer.style.left = playerPos + '%';
+        }
+
+        const btnLeft = document.getElementById('btn-left');
+        const btnRight = document.getElementById('btn-right');
+        
+        // Added 'touch-active' class logic for visual feedback
+        const startLeft = (e) => { e.preventDefault(); moveLeft = true; btnLeft.classList.add('touch-active'); };
+        const stopLeft = () => { moveLeft = false; btnLeft.classList.remove('touch-active'); };
+        const startRight = (e) => { e.preventDefault(); moveRight = true; btnRight.classList.add('touch-active'); };
+        const stopRight = () => { moveRight = false; btnRight.classList.remove('touch-active'); };
+
+        btnLeft.addEventListener('mousedown', startLeft);
+        btnLeft.addEventListener('touchstart', startLeft, {passive: false});
+        window.addEventListener('mouseup', stopLeft);
+        window.addEventListener('touchend', stopLeft);
+
+        btnRight.addEventListener('mousedown', startRight);
+        btnRight.addEventListener('touchstart', startRight, {passive: false});
+        window.addEventListener('mouseup', stopRight);
+        window.addEventListener('touchend', stopRight);
+
+        function spawnCoinGame() {
+            if (!gameActive) return;
+            const coin = document.createElement('img');
+            coin.src = 'sol.png';
+            coin.classList.add('falling-coin');
+            coin.style.left = Math.floor(Math.random() * 85 + 5) + '%';
+            coin.style.top = '-40px'; 
+            gameBoard.appendChild(coin);
+        }
+
+        function gameOver() {
+            gameActive = false;
+            clearInterval(gameInterval);
+            clearInterval(coinInterval);
+            
+            // Set Game Over Screen Display
+            gameMessage.innerText = "GAME OVER!";
+            gameMessage.style.color = "#ff3366"; 
+            
+            finalScoreText.innerText = score;
+            finalScoreDisplay.style.display = "block"; // Show final score
+            
+            btnStartGame.innerText = "🔄 Tap to Restart";
+            gameOverlay.style.display = 'flex';
+        }
+
+        function updateGame() {
+            if (!gameActive) return;
+            movePlayer();
+
+            const coins = document.querySelectorAll('.falling-coin');
+            const pBox = { x: gamePlayer.offsetLeft, y: gamePlayer.offsetTop, w: gamePlayer.offsetWidth, h: gamePlayer.offsetHeight };
+
+            coins.forEach(coin => {
+                let currentTop = parseFloat(coin.style.top);
+                coin.style.top = (currentTop + 5) + 'px'; // Coin falling speed
+                const cBox = { x: coin.offsetLeft, y: coin.offsetTop, w: coin.offsetWidth, h: coin.offsetHeight };
+
+                // COIN CATCHING LOGIC
+                if (cBox.y + cBox.h >= pBox.y + 10 && cBox.y <= pBox.y + pBox.h && cBox.x + cBox.w >= pBox.x && cBox.x <= pBox.x + pBox.w) 
+                {
+                    score++;
+                    gameScoreText.innerText = score;
+                    coin.remove(); 
+                    
+                    // Play coin catch sound
+                    coinSound.currentTime = 0; // Reset audio to allow overlapping
+                    coinSound.play().catch(e => console.log("Audio autoplay prevented by browser."));
+                }
+
+                // MISSED COIN LOGIC
+                if (currentTop > gameBoard.offsetHeight) {
+                    coin.remove();
+                    missed++;
+                    gameLivesText.innerText = '❤️ ' + (maxMisses - missed);
+                    
+                    if (missed >= maxMisses) {
+                        gameOver();
+                    }
+                }
+            });
+        }
+
+        btnStartGame.addEventListener('click', () => {
+            document.querySelectorAll('.falling-coin').forEach(c => c.remove());
+            score = 0;
+            missed = 0;
+            playerPos = 50;
+            
+            // Reset UI
+            gameScoreText.innerText = score;
+            gameLivesText.innerText = '❤️ 3';
+            gameOverlay.style.display = 'none';
+            finalScoreDisplay.style.display = "none";
+            
+            gameActive = true;
+            clearInterval(gameInterval);
+            clearInterval(coinInterval);
+
+            gameInterval = setInterval(updateGame, 20);
+            coinInterval = setInterval(spawnCoinGame, 800); 
+        });
+    </script>
+</body>
+</html>
